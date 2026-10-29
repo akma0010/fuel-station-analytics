@@ -56,6 +56,24 @@ Handwritten records → Google Sheets → BigQuery (external tables, views, tabl
 - A source pricing error (petrol priced at the diesel rate) was found and corrected; Revenue is liters x pump price from Dim_Product.
 - Jul and Oct may be partial months.
 
+## Approach & Key Decisions
+- **Layered pipeline:** raw records in Google Sheets are exposed in BigQuery, cleaned and modelled with SQL CTEs into Fact and Dim tables, then reporting views feed Power BI.
+- **Commission-based P&L:** the station earns a per-liter commission, so Gross Profit is liters x commission rather than the full sales value.
+- **Cash-basis expenses:** bills are recorded on the day they are paid, so Net Profit is analysed monthly or over the full period, not daily.
+- **Estimated tank levels:** with no dip-stick readings, stock is calculated as cumulative restock minus sales.
+
+## Challenges & How I Solved Them
+- **Revenue did not reconcile with Gross Profit.** Revenue minus COGS did not equal Gross Profit. I traced it to petrol being priced at the diesel rate in the source income column, and recalculated Revenue from the product price table.
+- **Mechanical meter rollover.** Petrol meters reset at 10,000, which made liters sold look negative. I added rollover handling to the calculation.
+- **False audit flags.** My first audit logic flagged valid records. I extended it to recognise meter replacements and idle days, so only true mismatches count as errors.
+- **Misleading summary metrics.** Pump efficiency was summed across rows, and totals were not filtered by fuel type. I rebuilt them as averages per pump per day.
+
+## Limitations & Next Steps
+- Single station and about four months of data.
+- Tank levels are estimates; physical dip-stick readings would improve accuracy.
+- Refreshing the Import-mode dashboard depends on Google Sheets permissions; converting source tables to native BigQuery tables is planned.
+- Planned: forecasting and reorder-point recommendations.
+  
 ## Repository Contents
 - `/data_sample`: synthetic CSVs mirroring the table schema
 - `generate_dummy_data.py`: generates the synthetic data (fixed seed)
