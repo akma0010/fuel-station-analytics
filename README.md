@@ -53,6 +53,18 @@ Handwritten records → Google Sheets → BigQuery (external tables, views, tabl
 3. **Pump:** volume by pump, utilization matrix, pumps needing review, audit flags
 4. **Documentation:** methodology and business rules
 
+## Dashboard Preview
+Sensitive financial values are masked.
+
+**Sale**
+![Sale](screenshots/01_sale.png)
+
+**Tanker**
+![Tanker](screenshots/02_tanker.png)
+
+**Pump**
+![Pump](screenshots/03_pump.png)
+
 ## Approach & Key Decisions
 - **Layered pipeline:** raw records in Google Sheets are exposed in BigQuery, cleaned and modelled with SQL CTEs into Fact and Dim tables, then reporting views feed Power BI.
 - **Commission-based P&L:** the station earns a per-liter commission, so Gross Profit is liters x commission rather than the full sales value.
