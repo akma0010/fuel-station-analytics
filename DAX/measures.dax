@@ -1,0 +1,84 @@
+-- ===== KPI (Sale) =====
+
+KPI_Total_Revenue = 
+COALESCE(SUM(t_net_income_daily[Total_Revenue_RM]), 0)
+KPI_Total_COGS = 
+COALESCE(SUM(t_net_income_daily[Total_Cogs_RM]), 0)
+KPI_Total_Gross_Profit = 
+COALESCE(SUM(t_net_income_daily[Total_Gross_Profit_RM]), 0) 
+KPI_Total_Ops_Expenses = 
+COALESCE(SUM(t_net_income_daily[Total_Ops_Exp_RM]), 0)
+KPI_Net_Profit = 
+COALESCE(SUM(t_net_income_daily[Net_Profit_RM]), 0)
+-- ===== Pump =====
+KPI_Total_Volume_Liters = SUM(t_sales[Liter_sold])
+Avg Daily Liters per Pump = AVERAGE(t_sales[Liter_sold]) 
+Pump Status Matrix = 
+VAR AvgLiters = [Avg Daily Liters per Pump]
+VAR IsDiesel = SELECTEDVALUE(t_sales[Jenis_Minyak]) = "BRONZE"
+RETURN
+SWITCH(
+    TRUE(),
+    IsDiesel && AvgLiters < 100, "Underperforming",
+    IsDiesel && AvgLiters <= 3500, "Optimal Utilization",
+    IsDiesel, "High Utilization",
+    AvgLiters < 500, "Underperforming",
+    AvgLiters <= 3500, "Optimal Utilization",
+    "High Utilization"
+) 
+Maintenance_Needed_Count = 
+VAR PumpTable =
+    ADDCOLUMNS(
+        VALUES(t_sales[PumpID]),
+        "@Avg", [Avg Daily Liters per Pump],
+        "@IsDiesel", CALCULATE(SELECTEDVALUE(t_sales[Jenis_Minyak])) = "BRONZE"
+    )
+RETURN
+COUNTROWS(
+    FILTER(
+        PumpTable,
+        ([@IsDiesel] && [@Avg] < 100) ||
+        (NOT [@IsDiesel] && [@Avg] < 500)
+    )
+)
+
+-- ===== Anomaly / Audit =====
+Liter_Sold_Adjusted = 
+VAR Raw_Diff = [Meter_Close] - [Meter_Open]
+-- Tentukan limit threshold ikut jenis produk
+VAR Threshold = 
+    SWITCH(
+        TRUE(),
+        [Jenis_Minyak] = "BRONZE", 100000, 
+        [Jenis_Minyak] = "RON 95" || [Jenis_Minyak] = "Petrol", 10000, 
+        10000 -- default safety fallback
+    )
+RETURN
+    IF(
+        Raw_Diff < 0,
+        Threshold - [Meter_Open] + [Meter_Close],
+        Raw_Diff
+    )
+Anomaly_Flag_DAX = 
+VAR Recorded = t_sales[Liter_sold]
+VAR Expected = t_sales[Liter_Sold_Adjusted]
+VAR IsReplacement =
+    t_sales[Meter_Close] < t_sales[Meter_Open]
+        && ABS(Recorded - t_sales[Meter_Close]) <= 0.01
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Recorded) || Recorded < 0, "Error: Negative Liters",
+    IsReplacement, "Info: Meter Replacement",
+    ABS(Recorded - Expected) > 0.01, "Error: Liters vs Meter Mismatch",
+    Recorded = 0, "Warning: Zero Sales (Pump Idle)",
+    "Normal"
+)
+KPI_Audit_Flags_Count = 
+COALESCE(
+    CALCULATE(
+        COUNTROWS(t_sales),
+        LEFT(t_sales[Anomaly_Flag_DAX], 5) = "Error"
+    ),
+    0
+) 
