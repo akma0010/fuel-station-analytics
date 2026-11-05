@@ -113,8 +113,9 @@ The dashboard focuses on 3 main analytical modules:
    - Easily spots underperforming hardware or anomalies like unexpected meter jumps and recording gaps.
    - **Unaccounted Loss & Leakage Monitoring:** Helps the manager quickly flag physical operational anomalies—such as underground pipe leaks or dispenser meter drift—by comparing total pump throughput against physical tank levels to ensure low sales volumes don't mask hidden fuel loss.
 
-![Executive Overview Dashboard](screenshots/dashboard_overview.png)
-![Pump Performance Breakdown](screenshots/dashboard_pumps.png)
+![Sale Overview Dashboard](screenshots/01_sale.png)
+![Tanker Performance Breakdown](screenshots/02_tanker.png)
+![Pump Performance Breakdown](screenshots/03_pump.png)
 
 ## Tools
 Google Sheets, BigQuery (SQL, CTEs), Power BI (DAX), Python (synthetic data)
