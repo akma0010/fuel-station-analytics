@@ -1,7 +1,3 @@
--- Pump-level analytics table (one row per pump per day).
--- Note: dashboard anomaly flags and pump status are computed in Power BI (DAX);
--- Anomaly_Flag and Pump_Performance_Status here are an earlier draft.
--- Revenue reporting uses liters x Dim_Product price (see t_net_income_daily).
 
 CREATE OR REPLACE TABLE `cloudetlfuel-station-analytics.ETLPetroleumStation.t_sales` AS
 
