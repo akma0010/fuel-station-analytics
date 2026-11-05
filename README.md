@@ -21,6 +21,7 @@ To solve this, this project was built directly from on-site operational discussi
 The pipeline adopts a modern **Medallion Architecture (Bronze ➔ Silver ➔ Gold)** to transform raw, handwritten operational logs into reliable analytical models for business intelligence.
 
 ![Pipeline Architecture](screenshots/architecture.png)
+
 *(Paper Logs ➔ Google Sheets ➔ Google BigQuery ➔ Power BI)*
 
 ### 1. Ingestion Layer (Raw Data Capture)
