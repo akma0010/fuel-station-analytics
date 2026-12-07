@@ -43,6 +43,7 @@ Data imported from Google Sheets undergoes progressive transformation inside Goo
 - Designed to provide the operations manager with complete operational status within **5 seconds** of viewing.
 - Focuses on 3 primary analytical modules: **Sales Performance**, **Tanker/Inventory Management**, and **Pump Utilization**.
 
+**Note on Synthetic Data & Core Stack:** This project is built end-to-end using **Google Sheets, Google BigQuery (SQL),** and **Power BI**—not a Python-centric application. Any Python script under the files/ folder was used solely to generate synthetic simulation data for demonstration and portfolio presentation while keeping actual operational figures sanitized.
 ---
 
 ## 3. Operational Mechanics & Handling Real-World Anomalies
@@ -65,6 +66,7 @@ $$\text{Volume Sold} = \begin{cases}
 1. **Single-Digit Recording Errors:** Validated daily meter progression against historical throughput caps. If a digit was omitted in paper logs (e.g., logging `450` instead of `4500`), automated flag checks alert and correct variance bounds.
 2. **Hardware & Pump Replacements:** Logged meter replacement events with physical offset calibration tables so that a newly installed meter starting from zero does not trigger false rollover calculations.
 3. **Fixed Margin & Commission Reconciliation:** Standardized commission logic at **RM0.10/liter for Petrol** and **RM0.15/liter for Diesel** across static retail price periods.
+4. **Net Profit & Operational Scope:** Daily operational metrics cover 4 Petrol pumps (rollover threshold: 10,000 liters) and 2 Diesel pumps (rollover threshold: 100,000 liters) across a 4-month window, with net profit derived by accounting for daily operational expenses against fuel commissions.
 
 ---
 
