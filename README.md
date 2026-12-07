@@ -44,6 +44,7 @@ Data imported from Google Sheets undergoes progressive transformation inside Goo
 - Focuses on 3 primary analytical modules: **Sales Performance**, **Tanker/Inventory Management**, and **Pump Utilization**.
 
 **Note on Synthetic Data & Core Stack:** This project is built end-to-end using **Google Sheets, Google BigQuery (SQL),** and **Power BI**—not a Python-centric application. Any Python script under the files/ folder was used solely to generate synthetic simulation data for demonstration and portfolio presentation while keeping actual operational figures sanitized.
+
 ---
 
 ## 3. Operational Mechanics & Handling Real-World Anomalies
